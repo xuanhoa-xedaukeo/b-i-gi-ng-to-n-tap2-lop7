@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Khoa Học Tự Nhiên 9 (Đủ 51 Bài) · Website Bài Giảng 3D Tương Tác · Xuân Hoà</title>
+<style>
+  :root {
+    --bg-a: #f0f9ff;
+    --bg-b: #f0fdf4;
+    --bg-c: #fffbeb;
+    --surface: rgba(255, 255, 255, 0.92);
+    --surface-solid: #ffffff;
+    --paper: #fffdf7;
+    --paper-edge: #e7dcc1;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: rgba(148, 163, 184, 0.35);
+    --primary: #0284c7;
+    --sky: #0ea5e9;
+    --emerald: #10b981;
+    --gold: #f59e0b;
+    --violet: #7c3aed;
+    --rose: #f43f5e;
+    --shadow: 0 18px 44px rgba(15, 23, 42, 0.11);
+    --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg-a: #071120;
+    --bg-b: #0b1a2e;
+    --bg-c: #111827;
+    --surface: rgba(15, 23, 42, 0.86);
+    --surface-solid: #0f172a;
+    --paper: #132036;
+    --paper-edge: #283c5c;
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --line: rgba(148, 163, 184, 0.2);
+    --shadow: 0 22px 54px rgba(2, 6, 23, 0.55);
+    --shadow-sm: 0 8px 22px rgba(2, 6, 23, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.22), transparent 36%),
+      radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.18), transparent 34%),
+      radial-gradient(circle at 80% 90%, rgba(245, 158, 11, 0.16), transparent 38%),
+      linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  /* 3D Ambient Canvas */
+  #bg3d {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+  }
+
+  /* Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .badge-gold {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #1e293b;
+    font-weight: 900;
+    font-size: 10.5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: .3px;
+    white-space: nowrap;
+  }
+  .brand-title { font-weight: 900; font-size: 15px; color: var(--sky); white-space: nowrap; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .stat-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-solid);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .stat-pill.green { color: #059669; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
+  .stat-pill.gold { color: #b45309; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); }
+  [data-theme="dark"] .stat-pill.gold { color: #fde68a; }
+  .icon-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-solid);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s;
+  }
+  .icon-btn:hover { transform: translateY(-1px); border-color: var(--sky); }
+  .avatar-xh {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #0284c7, #10b981);
+    color: #fff; font-weight: 900; font-size: 13px;
+    display: grid; place-items: center;
+    border: 2.5px solid #f59e0b;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    flex-shrink: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 14px 16px 42px; }
+
+  /* Hero Strip */
+  .hero {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.94), rgba(14, 165, 233, 0.9) 55%, rgba(16, 185, 129, 0.9));
+    color: #fff; border-radius: 20px; padding: 16px 20px; margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 20px; font-weight: 900; letter-spacing: -.2px; }
+  .hero p { margin: 0; font-size: 12.8px; opacity: .94; }
+  .mode-switch {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    background: rgba(15, 23, 42, 0.2); padding: 5px; border-radius: 999px;
+  }
+  .mode-btn {
+    border: none; cursor: pointer; font-weight: 800; font-size: 12px;
+    padding: 7px 14px; border-radius: 999px; background: transparent; color: rgba(255,255,255,.92);
+    transition: all .18s ease;
+  }
+  .mode-btn:hover { background: rgba(255,255,255,.15); }
+  .mode-btn.active { background: #fff; color: #0369a1; box-shadow: 0 4px 12px rgba(15,23,42,.2); }
+
+  /* Audio & Focus Bar */
+  .audio-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--surface); border: 1.5px solid rgba(14, 165, 233, 0.28);
+    border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;
+    box-shadow: var(--shadow-sm); backdrop-filter: blur(12px);
+  }
+  .ab-btn {
+    border: none; cursor: pointer; font-weight: 800; font-size: 12px;
+    padding: 7px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff;
+    transition: transform .14s, opacity .14s; white-space: nowrap;
+  }
+  .ab-btn:hover { transform: translateY(-1px); }
+  .ab-btn.alt { background: var(--surface-solid); color: var(--ink); border: 1px solid var(--line); }
+  .ab-btn.on { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; }
+  .ab-btn.violet { background: linear-gradient(135deg, #6d28d9, #7c3aed); color: #fff; border: none; }
+  .ab-info { flex: 1; min-width: 210px; }
+  .ab-title { font-size: 12.2px; font-weight: 800; color: var(--ink); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ab-row { display: flex; align-items: center; gap: 8px; }
+  .ab-row input[type=range] { flex: 1; accent-color: #0ea5e9; }
+  .ab-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+
+  /* Navigator Panel */
+  .nav-panel {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 12px 14px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(12px);
+  }
+  .nav-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .nav-top h2 { margin: 0; font-size: 14px; color: var(--sky); }
+  .nav-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .subj-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .subj-tab {
+    border: 1px solid var(--line); background: var(--surface-solid); color: var(--muted);
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .subj-tab.active { background: var(--ink); color: var(--surface-solid); border-color: transparent; }
+  .prog-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #059669; }
+  .prog-bar { width: 130px; height: 9px; background: rgba(148,163,184,.28); border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #10b981, #f59e0b); transition: width .3s; }
+  .search-input {
+    border: 1.5px solid var(--line); background: var(--surface-solid); color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; font-size: 12.2px; min-width: 210px; outline: none;
+  }
+  .search-input:focus { border-color: var(--sky); }
+  .ch-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .ch-tab {
+    border: 1.5px solid var(--line); background: var(--surface-solid); color: var(--muted);
+    font-size: 11.4px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    transition: all .14s;
+  }
+  .ch-tab:hover { border-color: var(--sky); color: var(--sky); }
+  .ch-tab.active { background: var(--primary); color: #fff; border-color: transparent; box-shadow: 0 4px 10px rgba(2,132,199,.25); }
+  .bai-grid { display: flex; flex-wrap: wrap; gap: 6px; max-height: 152px; overflow-y: auto; padding-right: 4px; }
+  .bai-chip {
+    border: 1.5px solid var(--line); background: var(--surface-solid); color: var(--ink);
+    font-size: 11.6px; font-weight: 700; padding: 5px 10px; border-radius: 10px; cursor: pointer;
+    transition: all .14s; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bai-chip:hover { border-color: var(--sky); }
+  .bai-chip.active { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border-color: transparent; }
+  .bai-chip.done { border-color: #10b981; background: rgba(16,185,129,.14); color: #059669; }
+  .bai-chip.active.done { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+
+  /* 3D Stage */
+  .stage { perspective: 1900px; margin-bottom: 14px; }
+  .book-card {
+    position: relative;
+    background: var(--paper);
+    border: 2px solid var(--paper-edge);
+    border-radius: 24px;
+    box-shadow: var(--shadow), 0 6px 0 rgba(180, 160, 120, 0.32);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform .36s cubic-bezier(.22, .61, .36, 1), opacity .26s ease;
+    will-change: transform;
+  }
+  .book-card.flipping { transform: rotateY(-12deg) scale(.982); opacity: .42; }
+  .book-card.slide-mode { aspect-ratio: 16 / 9; display: flex; flex-direction: column; }
+  .book-card.slide-mode .stage-body { flex: 1; overflow-y: auto; }
+  .book-head {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9 52%, #10b981);
+    color: #fff; padding: 16px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .bh-meta { font-size: 11.2px; font-weight: 800; opacity: .95; text-transform: uppercase; letter-spacing: .5px; }
+  .bh-title { margin: 3px 0 0; font-size: 21px; font-weight: 900; line-height: 1.25; }
+  .bh-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill-sgk {
+    background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.45);
+    padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  }
+  .done-btn {
+    border: 2px solid #fff; background: rgba(255,255,255,.16); color: #fff;
+    font-weight: 800; font-size: 12px; padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    transition: all .16s;
+  }
+  .done-btn.is-done { background: #fef08a; color: #1e293b; border-color: #facc15; }
+
+  /* Book Grid View */
+  .book-grid {
+    display: grid;
+    grid-template-columns: 1.04fr 1fr;
+    gap: 18px;
+    padding: 20px;
+    position: relative;
+  }
+  .book-grid::before {
+    content: "";
+    position: absolute;
+    left: 50%; top: 14px; bottom: 14px; width: 2px;
+    background: linear-gradient(180deg, transparent, var(--paper-edge), transparent);
+    pointer-events: none;
+  }
+  @media (max-width: 920px) {
+    .book-grid { grid-template-columns: 1fr; }
+    .book-grid::before { display: none; }
+    .book-card.slide-mode { aspect-ratio: auto; }
+  }
+
+  .img-box {
+    border-radius: 16px; overflow: hidden; border: 2px solid var(--line);
+    background: var(--surface-solid); box-shadow: var(--shadow-sm); margin-bottom: 12px;
+    cursor: zoom-in; position: relative;
+  }
+  .img-box img { width: 100%; height: 240px; object-fit: cover; display: block; transition: transform .35s ease; }
+  .img-box:hover img { transform: scale(1.03); }
+  .img-cap { padding: 7px 12px; font-size: 11.4px; font-weight: 700; color: var(--muted); background: var(--surface-solid); border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+
+  .box {
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    border: 1.5px solid var(--line); background: var(--surface-solid);
+    font-size: 13.7px; line-height: 1.62; color: var(--ink);
+  }
+  .box h4 { margin: 0 0 6px; font-size: 13.4px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .box.sum { border-left: 5px solid #0ea5e9; background: rgba(14, 165, 233, 0.08); }
+  .box.form { border-left: 5px solid #f59e0b; background: rgba(245, 158, 11, 0.1); font-weight: 700; white-space: pre-line; }
+  .box.ex { border-left: 5px solid #10b981; background: rgba(16, 185, 129, 0.09); }
+  .box.tip { border-left: 5px solid #db2777; background: rgba(219, 39, 119, 0.08); font-size: 13px; }
+  .box.quiz { border-left: 5px solid #7c3aed; background: rgba(124, 58, 237, 0.08); }
+
+  .sol-btn {
+    border: none; background: #10b981; color: #fff; font-weight: 800; font-size: 12px;
+    padding: 6px 13px; border-radius: 999px; cursor: pointer; margin-top: 8px;
+  }
+  .sol-body {
+    display: none; margin-top: 8px; padding: 10px 12px;
+    background: var(--surface-solid); border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 10px; white-space: pre-line; font-size: 13px;
+  }
+  .sol-body.show { display: block; }
+
+  .q-opt {
+    display: block; width: 100%; text-align: left; margin-top: 6px; padding: 8px 12px;
+    border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface-solid); color: var(--ink);
+    font-weight: 600; font-size: 13px; cursor: pointer; transition: all .14s;
+  }
+  .q-opt:hover { border-color: #7c3aed; background: rgba(124, 58, 237, 0.08); }
+  .q-opt.ok { border-color: #10b981; background: rgba(16, 185, 129, 0.18); color: #065f46; font-weight: 800; }
+  [data-theme="dark"] .q-opt.ok { color: #a7f3d0; }
+  .q-opt.no { border-color: #f43f5e; background: rgba(244, 63, 94, 0.16); color: #9f1239; }
+  [data-theme="dark"] .q-opt.no { color: #fecdd3; }
+  .q-fb { display: none; margin-top: 8px; font-size: 12.5px; font-weight: 700; padding: 8px 10px; border-radius: 9px; }
+  .q-fb.show { display: block; }
+  .q-fb.ok { background: rgba(16,185,129,.18); color: #065f46; }
+  .q-fb.no { background: rgba(244,63,94,.16); color: #9f1239; }
+  [data-theme="dark"] .q-fb.ok { color: #a7f3d0; }
+  [data-theme="dark"] .q-fb.no { color: #fecdd3; }
+
+  /* 4D Flip Cards Mode */
+  .flip-view { padding: 20px; display: none; }
+  .flip-view.active { display: block; }
+  .flip-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .state-bridge {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--surface-solid); border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 12px; font-weight: 800;
+  }
+  .sb-verb {
+    background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+    padding: 2px 9px; border-radius: 999px; font-size: 10.5px; letter-spacing: .4px;
+  }
+  .flip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 780px) { .flip-grid { grid-template-columns: 1fr; } }
+  .flip-scene { perspective: 1400px; min-height: 220px; cursor: pointer; }
+  .flip-card {
+    position: relative; width: 100%; height: 100%; min-height: 220px;
+    transform-style: preserve-3d;
+    transition: transform .62s cubic-bezier(.34, 1.35, .5, 1);
+  }
+  .flip-scene.flipped .flip-card { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+    border: 2px solid var(--line); box-shadow: var(--shadow-sm); overflow-y: auto;
+  }
+  .flip-front {
+    background: linear-gradient(145deg, var(--surface-solid), rgba(14, 165, 233, 0.08));
+  }
+  .flip-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg, #0369a1, #0f766e);
+    color: #fff; border-color: rgba(255,255,255,.28);
+  }
+  .flip-card.c2 .flip-back { background: linear-gradient(145deg, #b45309, #c2410c); }
+  .flip-card.c3 .flip-back { background: linear-gradient(145deg, #047857, #0d9488); }
+  .flip-card.c4 .flip-back { background: linear-gradient(145deg, #6d28d9, #be185d); }
+  .fc-badge { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; opacity: .82; }
+  .fc-title { font-size: 16px; font-weight: 900; margin: 6px 0; }
+  .fc-text { font-size: 13.4px; line-height: 1.55; white-space: pre-line; }
+  .fc-hint { font-size: 11px; font-weight: 700; opacity: .75; margin-top: 8px; }
+
+  /* Teleprompter Bar */
+  .teleprompter {
+    background: rgba(15, 23, 42, 0.92); color: #e2e8f0;
+    padding: 10px 18px; border-top: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 13px; line-height: 1.5; display: none; align-items: center; gap: 10px;
+  }
+  .teleprompter.show { display: flex; }
+  .tp-tag {
+    background: #0ea5e9; color: #fff; font-weight: 900; font-size: 10px;
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .tp-text { flex: 1; }
+
+  /* Pager */
+  .pager {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .pg-btn {
+    border: 1.5px solid var(--line); background: var(--surface-solid); color: var(--ink);
+    font-weight: 800; font-size: 12.8px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    transition: transform .14s;
+  }
+  .pg-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--sky); }
+  .pg-btn.pri { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border-color: transparent; }
+  .pg-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .kbd-hint { font-size: 11px; color: var(--muted); }
+
+  /* Interactive Labs */
+  .section-title { font-size: 15.5px; font-weight: 900; color: var(--sky); margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 860px) { .tools-grid { grid-template-columns: 1fr; } }
+  .tool-card {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 14px 16px; box-shadow: var(--shadow-sm); backdrop-filter: blur(10px);
+  }
+  .tool-card h3 { margin: 0 0 8px; font-size: 14.5px; color: var(--sky); }
+  .calc-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .calc-row label { font-size: 11.4px; font-weight: 700; color: var(--muted); flex: 1; min-width: 90px; }
+  .calc-row input {
+    width: 100%; margin-top: 3px; padding: 6px 9px;
+    border: 1.5px solid var(--line); background: var(--surface-solid); color: var(--ink);
+    border-radius: 9px; font-size: 13px;
+  }
+  .calc-out {
+    background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 10px; padding: 9px 11px; font-size: 12.6px; font-weight: 700; color: #065f46;
+    min-height: 40px;
+  }
+  [data-theme="dark"] .calc-out { color: #a7f3d0; }
+  .meter { height: 7px; background: rgba(148,163,184,.25); border-radius: 999px; overflow: hidden; margin-top: 7px; display: flex; }
+  .meter-a { height: 100%; background: #0ea5e9; transition: width .25s; }
+  .meter-b { height: 100%; background: #f59e0b; transition: width .25s; }
+
+  /* Matching Game */
+  .game-card {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+  }
+  .deck-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .match-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  @media (max-width: 720px) { .match-grid { grid-template-columns: repeat(2, 1fr); } }
+  .m-tile {
+    border: 2px solid var(--line); background: var(--surface-solid); color: var(--ink);
+    border-radius: 12px; padding: 10px 8px; font-size: 12px; font-weight: 700;
+    text-align: center; cursor: pointer; min-height: 58px; display: grid; place-items: center;
+    transition: transform .14s, border-color .14s, background .14s;
+  }
+  .m-tile:hover { transform: translateY(-2px); border-color: var(--sky); }
+  .m-tile.sel { border-color: #0ea5e9; background: rgba(14,165,233,.16); }
+  .m-tile.matched { border-color: #10b981; background: rgba(16,185,129,.18); color: #059669; cursor: default; transform: none; }
+  .m-tile.wrong { border-color: #f43f5e; background: rgba(244,63,94,.16); }
+
+  /* Image Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 120; background: rgba(2, 6, 23, 0.85);
+    display: none; place-items: center; padding: 20px; cursor: zoom-out;
+  }
+  .lightbox.open { display: grid; }
+  .lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 16px; border: 2px solid rgba(255,255,255,.3); }
+
+  /* AI Drawer */
+  .ai-fab {
+    position: fixed; right: 18px; bottom: 18px; z-index: 80;
+    border: none; cursor: pointer; font-weight: 900; font-size: 13px; padding: 12px 16px; border-radius: 999px;
+    background: linear-gradient(135deg, #0284c7, #10b981); color: #fff;
+    box-shadow: 0 12px 28px rgba(2, 132, 199, 0.42);
+  }
+  .ai-box {
+    position: fixed; right: 18px; bottom: 74px; width: 356px; max-width: calc(100vw - 36px); z-index: 80;
+    background: var(--surface-solid); border: 2px solid #0ea5e9; border-radius: 18px;
+    box-shadow: var(--shadow); display: none; flex-direction: column; overflow: hidden;
+  }
+  .ai-box.open { display: flex; }
+  .ai-head {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff;
+    padding: 10px 14px; font-weight: 900; font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px 4px; border-bottom: 1px solid var(--line); }
+  .ai-chip {
+    font-size: 10.8px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  .ai-msgs {
+    height: 230px; overflow-y: auto; padding: 10px; font-size: 12.6px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .ai-m { padding: 8px 10px; border-radius: 12px; max-width: 92%; line-height: 1.48; }
+  .ai-m.bot { background: rgba(14, 165, 233, 0.09); border: 1px solid var(--line); align-self: flex-start; }
+  .ai-m.me { background: #0ea5e9; color: #fff; align-self: flex-end; }
+  .ai-inp { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
+  .ai-inp input {
+    flex: 1; border: 1.5px solid var(--line); background: var(--surface-solid); color: var(--ink);
+    border-radius: 999px; padding: 6px 11px; font-size: 12.4px;
+  }
+
+  .footer {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+    padding: 15px 18px; text-align: center; font-size: 12.4px; color: var(--muted);
+    box-shadow: var(--shadow-sm);
+  }
+  .footer strong { color: var(--sky); }
+</style>
+</head>
+<body>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-left">
+      <span class="badge-gold">XUÂN HOÀ 3D</span>
+      <div style="min-width:0">
+        <div class="brand-title">Khoa Học Tự Nhiên 9 · Đủ 51 Bài (Bài Giảng 3D)</div>
+        <div class="brand-sub">Bộ Kết nối tri thức với cuộc sống · 14 Chương · Sách 3D + 4 Thẻ Lật + Slide 16:9</div>
+      </div>
+    </div>
+    <div class="brand-right">
+      <span class="stat-pill green" id="xpBadge">⭐ Quiz đúng: 0</span>
+      <span class="stat-pill gold">🎓 Cao Văn Hưng Thuận · 9.15</span>
+      <button class="icon-btn" id="btnTheme" title="Đổi nền sáng/tối">🌙 Tối</button>
+      <button class="icon-btn" id="btnTilt" title="Bật/tắt hiệu ứng nghiêng 3D">🧊 3D: Bật</button>
+      <div class="avatar-xh" title="Xuân Hoà Website">XH</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO + VIEW MODE SWITCH -->
+  <section class="hero">
+    <div>
+      <h1>🚀 Sách Bài Giảng 3D Tương Tác — KHTN 9</h1>
+      <p>Đầy đủ 51 bài · 4 Thẻ lật tương phản mỗi bài · Âm thanh MP3 + Giọng đọc AI + Nhạc 432Hz · Chạy offline 100%</p>
+    </div>
+    <div class="mode-switch" role="tablist" aria-label="Chế độ xem bài giảng">
+      <button class="mode-btn active" data-mode="book">📖 Sách 3D</button>
+      <button class="mode-btn" data-mode="cards">🃏 4 Thẻ Lật 3D</button>
+      <button class="mode-btn" data-mode="slide">🎬 Slide 16:9</button>
+    </div>
+  </section>
+
+  <!-- AUDIO & FOCUS SUITE -->
+  <section class="audio-bar" aria-label="Trình phát âm thanh đa giác quan">
+    <button class="ab-btn" id="btnPlay">▶ Nghe MP3</button>
+    <div class="ab-info">
+      <div class="ab-title" id="audTitle">Tổng quan KHTN 9 (14 chương · 51 bài)</div>
+      <div class="ab-row">
+        <input type="range" id="audSeek" min="0" max="100" value="0" />
+        <span class="ab-time" id="audTime">00:00 / 00:00</span>
+      </div>
+    </div>
+    <button class="ab-btn alt" id="btnSpeed" title="Đổi tốc độ phát">1.0x</button>
+    <button class="ab-btn violet" id="btnTts" title="Đọc chính xác nội dung bài hiện tại bằng giọng trình duyệt">🗣️ Đọc bài AI</button>
+    <button class="ab-btn on" id="btnAuto">🔁 Tự chuyển bài: Bật</button>
+    <button class="ab-btn alt" id="btn432">🎵 432Hz: Tắt</button>
+    <button class="ab-btn alt" id="btnTp">📝 Lời giảng</button>
+    <button class="ab-btn alt" id="btnSfx">🔊 SFX: Bật</button>
+    <audio id="player" preload="metadata"></audio>
+  </section>
+
+  <!-- CHAPTER, SUBJECT & LESSON NAVIGATOR -->
+  <section class="nav-panel">
+    <div class="nav-top">
+      <h2>📚 Chọn Chương, Môn &amp; Bài Học (Bài 1 → Bài 51)</h2>
+      <div class="nav-controls">
+        <div class="subj-tabs" id="subjTabs"></div>
+        <input class="search-input" id="searchBox" placeholder="🔍 Tìm tên bài, công thức, từ khoá..." />
+        <div class="prog-wrap">
+          <span id="progText">Đã học: 0/51</span>
+          <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ch-tabs" id="chTabs"></div>
+    <div class="bai-grid" id="baiGrid"></div>
+  </section>
+
+  <!-- 3D BOOK / FLIP CARDS / SLIDE STAGE -->
+  <section class="stage" id="stageWrap">
+    <article class="book-card" id="bookCard">
+      <div class="book-head">
+        <div>
+          <div class="bh-meta" id="bMeta">MỞ ĐẦU · BÀI 1</div>
+          <h2 class="bh-title" id="bTitle">Đang tải bài học...</h2>
+        </div>
+        <div class="bh-right">
+          <span class="pill-sgk" id="bPage">SGK tr. 6</span>
+          <button class="done-btn" id="btnDone">☐ Đánh dấu đã học</button>
+          <button class="icon-btn" id="btnFull" title="Toàn màn hình Slide">⛶ Toàn màn hình</button>
+        </div>
+      </div>
+
+      <div class="stage-body">
+        <!-- CLASSIC 3D BOOK VIEW -->
+        <div class="book-grid" id="bookView">
+          <div>
+            <div class="img-box" id="imgBox" title="Bấm để phóng to hình minh hoạ">
+              <img id="bImg" alt="Minh hoạ 3D KHTN 9" />
+              <div class="img-cap">
+                <span id="bCap">Hình minh hoạ 3D · Chuẩn CT GDPT 2018</span>
+                <span>🔍 Phóng to</span>
+              </div>
+            </div>
+            <div class="box sum">
+              <h4>📘 Kiến thức trọng tâm (dễ hiểu)</h4>
+              <div id="bSum"></div>
+            </div>
+            <div class="box form">
+              <h4>🧮 Công thức / Quy tắc cần nhớ</h4>
+              <div id="bForm"></div>
+            </div>
+          </div>
+          <div>
+            <div class="box ex">
+              <h4>🧭 Ví dụ vận dụng &amp; Lời giải từng bước</h4>
+              <div id="bExQ" style="font-weight:700;"></div>
+              <button class="sol-btn" id="btnSol">👁 Hiện lời giải từng bước</button>
+              <div class="sol-body" id="bExSol"></div>
+            </div>
+            <div class="box quiz">
+              <h4>⚡ Kiểm tra nhanh ngay trong bài</h4>
+              <div id="bQuizQ" style="font-weight:800; margin-bottom:4px;"></div>
+              <div id="bQuizOpts"></div>
+              <div class="q-fb" id="bQuizFb"></div>
+            </div>
+            <div class="box tip">
+              <h4>💡 Mẹo ghi nhớ &amp; Tránh bẫy đề thi</h4>
+              <div id="bTip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4D CONTRAST FLIP CARDS VIEW -->
+        <div class="flip-view" id="flipView">
+          <div class="flip-toolbar">
+            <div class="state-bridge">
+              <span>😮‍💨 Học thuộc máy móc</span>
+              <span class="sb-verb">CHUYỂN HOÁ THÀNH</span>
+              <span>🚀 Hiểu sâu bản chất 3D</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="ab-btn alt" id="btnFlipAll">🔄 Lật tất cả 4 thẻ</button>
+              <button class="ab-btn alt" id="btnResetFlips">↩ Úp lại</button>
+            </div>
+          </div>
+          <div class="flip-grid" id="flipGrid"></div>
+        </div>
+      </div>
+
+      <!-- TELEPROMPTER -->
+      <div class="teleprompter" id="tpBar">
+        <span class="tp-tag">LỜI GIẢNG</span>
+        <div class="tp-text" id="tpText"></div>
+      </div>
+
+      <div class="pager">
+        <button class="pg-btn" id="btnPrev">← Bài trước</button>
+        <div style="text-align:center;">
+          <div style="font-size:12.6px; font-weight:800;" id="pgInd">Bài 1 / 51</div>
+          <div class="kbd-hint">Phím tắt: ← / → chuyển bài · Space lật thẻ (ở chế độ 4 Thẻ)</div>
+        </div>
+        <button class="pg-btn pri" id="btnNext">Bài tiếp theo →</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- INTERACTIVE LABS -->
+  <div class="section-title">🧪 Phòng Thí Nghiệm Tính Nhanh 4 Trong 1</div>
+  <section class="tools-grid">
+    <div class="tool-card">
+      <h3>⚙️ Cơ học: Động năng · Thế năng · Cơ năng</h3>
+      <div class="calc-row">
+        <label>Khối lượng m (kg)<input type="number" id="cM" value="0.5" step="0.1"></label>
+        <label>Tốc độ v (m/s)<input type="number" id="cV" value="6" step="0.5"></label>
+        <label>Độ cao h (m)<input type="number" id="cH" value="4" step="0.5"></label>
+      </div>
+      <div class="calc-out" id="outMech"></div>
+      <div class="meter" title="Tỷ lệ Động năng (xanh) / Thế năng (vàng)">
+        <div class="meter-a" id="mWd" style="width:30%"></div>
+        <div class="meter-b" id="mWt" style="width:70%"></div>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <h3>⚡ Điện học: Định luật Ohm &amp; Công suất</h3>
+      <div class="calc-row">
+        <label>Hiệu điện thế U (V)<input type="number" id="cU" value="12" step="1"></label>
+        <label>Điện trở R (Ω)<input type="number" id="cR" value="6" step="0.5"></label>
+      </div>
+      <div class="calc-out" id="outOhm"></div>
+      <div class="meter" title="Mức dòng điện tương đối">
+        <div class="meter-a" id="mOhm" style="width:40%; background:#10b981;"></div>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <h3>🧪 Hoá học: Số mol &amp; V khí (đkc 24,79 L/mol)</h3>
+      <div class="calc-row">
+        <label>Khối lượng m (g)<input type="number" id="cGm" value="5.6" step="0.1"></label>
+        <label>Khối lượng mol M (g/mol)<input type="number" id="cGM" value="56" step="1"></label>
+      </div>
+      <div class="calc-out" id="outMol"></div>
+    </div>
+
+    <div class="tool-card">
+      <h3>🔭 Quang học: Thấu kính (1/f = 1/d + 1/d')</h3>
+      <div class="calc-row">
+        <label>Tiêu cự f (cm, HT &gt; 0)<input type="number" id="cF" value="10" step="1"></label>
+        <label>Khoảng cách vật d (cm)<input type="number" id="cD" value="20" step="1"></label>
+      </div>
+      <div class="calc-out" id="outLens"></div>
+    </div>
+  </section>
+
+  <!-- MULTI-DECK MATCHING GAME -->
+  <section class="game-card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <h3 style="margin:0; font-size:15px; color:var(--sky);">🎮 Trò chơi ghép cặp nhanh KHTN 9</h3>
+        <div class="deck-tabs" id="deckTabs"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="gameTimer" class="stat-pill">⏱ 0s</span>
+        <span id="gameScore" class="stat-pill green">Đã ghép: 0/6 cặp</span>
+        <button class="ab-btn alt" id="btnResetGame">🔄 Chơi lại</button>
+      </div>
+    </div>
+    <div class="match-grid" id="matchGrid"></div>
+  </section>
+
+  <footer class="footer">
+    <strong>Xuân Hoà Website - KHƠI NGUỒN TRI THỨC (Phiên bản Bài Giảng 3D Nâng Cấp)</strong><br>
+    Chuẩn CT GDPT 2018 · Bộ GD&amp;ĐT · NXB Giáo dục Việt Nam (ISBN: 978-604-0-39234-3) · Cá nhân hoá cho em <strong>Cao Văn Hưng Thuận (9.15 · THCS Tân Bình · 2026–2027)</strong>
+  </footer>
+</main>
+
+<!-- IMAGE LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <img id="lbImg" alt="Ảnh phóng to" />
+</div>
+
+<!-- OFFLINE AI ASSISTANT -->
+<button class="ai-fab" id="aiFab">💬 Hỏi AI · Xuân Hoà</button>
+<div class="ai-box" id="aiBox">
+  <div class="ai-head">
+    <span>🤖 Trợ lý AI · Xuân Hoà (KHTN 9)</span>
+    <button id="aiClose" style="background:none; border:none; color:#fff; font-weight:900; cursor:pointer;">✕</button>
+  </div>
+  <div class="ai-chips">
+    <button class="ai-chip" data-q="24,79 L/mol">24,79 L/mol</button>
+    <button class="ai-chip" data-q="Định luật Ohm">Ohm</button>
+    <button class="ai-chip" data-q="thấu kính">Thấu kính</button>
+    <button class="ai-chip" data-q="điện kế">Điện kế</button>
+    <button class="ai-chip" data-q="DNA">DNA</button>
+    <button class="ai-chip" data-q="kim loại">Kim loại</button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs">
+    <div class="ai-m bot">Chào Hưng Thuận! Gõ tên bài, số bài (vd: <strong>bài 11</strong>), hoặc từ khoá công thức để mình mở ngay bài học và giải thích nhanh nhé!</div>
+  </div>
+  <div class="ai-inp">
+    <input id="aiInput" placeholder="Ví dụ: tìm bài thấu kính, 24,79, Ohm..." />
+    <button class="ab-btn" id="aiSend">Gửi</button>
+  </div>
+</div>
+
+<script>
+//__CHAPTERS_LINE__
+//__LESSONS_LINE__
+//__AUDIOS_LINE__
+//__IMGS_LINE__
+
+/* ========= STATE ========= */
+let curIdx = 0;
+let curCh = 'ALL';
+let curSubj = 'ALL';
+let curMode = 'book'; // 'book' | 'cards' | 'slide'
+let searchTerm = '';
+let doneMap = JSON.parse(localStorage.getItem('khtn9_done_v2') || '{}');
+let quizWonMap = JSON.parse(localStorage.getItem('khtn9_quiz_v3') || '{}');
+let speedList = [0.75, 0.85, 1.0, 1.15, 1.25, 1.5];
+let speedIdx = 2;
+let autoRead = true;
+let sfxOn = true;
+let tiltOn = true;
+let curAudId = -1;
+let audioCtx = null;
+let padNodes = null;
+let ttsSpeaking = false;
+
+const player = document.getElementById('player');
+const audTitle = document.getElementById('audTitle');
+const audSeek = document.getElementById('audSeek');
+const audTime = document.getElementById('audTime');
+const btnPlay = document.getElementById('btnPlay');
+const btnSpeed = document.getElementById('btnSpeed');
+const btnAuto = document.getElementById('btnAuto');
+const btnSfx = document.getElementById('btnSfx');
+const btnTts = document.getElementById('btnTts');
+const btn432 = document.getElementById('btn432');
+const btnTp = document.getElementById('btnTp');
+const bookCard = document.getElementById('bookCard');
+
+/* ========= 3D AMBIENT CANVAS ========= */
+(function init3DCanvas() {
+  const cv = document.getElementById('bg3d');
+  const ctx = cv.getContext('2d');
+  let w = 0, h = 0, t = 0;
+  function resize() { w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+
+  const pts = Array.from({ length: 42 }, (_, i) => ({
+    a: (i / 42) * Math.PI * 2,
+    r: 120 + (i % 5) * 70,
+    y: (Math.random() - 0.5) * 260,
+    spd: 0.004 + (i % 4) * 0.0018,
+    sz: 2 + (i % 3) * 1.4,
+    col: i % 3 === 0 ? '14,165,233' : i % 3 === 1 ? '16,185,129' : '245,158,11'
+  }));
+
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    t += 0.01;
+    const cx = w * 0.5, cy = h * 0.45;
+
+    // Subtle rotating atom ellipses
+    for (let k = 0; k < 3; k++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(k * Math.PI / 3 + t * 0.12);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.min(w, h) * 0.36, Math.min(w, h) * 0.11, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(14,165,233,0.12)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Floating 3D-projected nodes
+    const proj = pts.map(p => {
+      const ang = p.a + t * p.spd * 20;
+      const x = Math.cos(ang) * p.r * (w / 1100);
+      const z = Math.sin(ang) * p.r;
+      const scale = 500 / (500 + z + 260);
+      return {
+        sx: cx + x * scale,
+        sy: cy + (p.y + Math.sin(t + p.a) * 18) * scale,
+        r: p.sz * scale * 1.4,
+        alpha: Math.max(0.15, Math.min(0.65, scale * 0.8)),
+        col: p.col
+      };
+    });
+
+    for (let i = 0; i < proj.length; i++) {
+      const p = proj[i];
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.col},${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ========= THEME & 3D TILT ========= */
+const btnTheme = document.getElementById('btnTheme');
+let theme = localStorage.getItem('khtn9_theme') || 'light';
+document.documentElement.setAttribute('data-theme', theme);
+btnTheme.textContent = theme === 'dark' ? '☀️ Sáng' : '🌙 Tối';
+btnTheme.onclick = () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('khtn9_theme', theme);
+  btnTheme.textContent = theme === 'dark' ? '☀️ Sáng' : '🌙 Tối';
+};
+
+const btnTilt = document.getElementById('btnTilt');
+btnTilt.onclick = () => {
+  tiltOn = !tiltOn;
+  btnTilt.textContent = tiltOn ? '🧊 3D: Bật' : '🧊 3D: Tắt';
+  if (!tiltOn) bookCard.style.transform = '';
+};
+
+const stageWrap = document.getElementById('stageWrap');
+stageWrap.addEventListener('mousemove', e => {
+  if (!tiltOn || curMode === 'slide' || window.innerWidth < 920) return;
+  const r = bookCard.getBoundingClientRect();
+  const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+  const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+  bookCard.style.transform = `rotateY(${dx * 2.2}deg) rotateX(${-dy * 1.4}deg)`;
+});
+stageWrap.addEventListener('mouseleave', () => { bookCard.style.transform = ''; });
+
+/* ========= AUDIO & SFX ========= */
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playFlipSfx(isCard = false) {
+  if (!sfxOn) return;
+  try {
+    const ctx = getCtx();
+    const dur = isCard ? 0.065 : 0.095;
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI) * (isCard ? 0.1 : 0.14);
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = isCard ? 1900 : 1200;
+    src.connect(f); f.connect(ctx.destination); src.start();
+  } catch (e) {}
+}
+
+function toggle432() {
+  if (padNodes) {
+    try { padNodes.osc1.stop(); padNodes.osc2.stop(); padNodes.osc3.stop(); } catch (e) {}
+    padNodes = null;
+    btn432.classList.remove('on');
+    btn432.textContent = '🎵 432Hz: Tắt';
+    return;
+  }
+  const ctx = getCtx();
+  const gain = ctx.createGain(); gain.gain.value = 0.032;
+  gain.connect(ctx.destination);
+  const mk = (freq, type) => {
+    const o = ctx.createOscillator();
+    o.type = type; o.frequency.value = freq; o.connect(gain); o.start(); return o;
+  };
+  // Harmonic 432Hz drone (216Hz + 432Hz + 648Hz fifth)
+  padNodes = { osc1: mk(216, 'sine'), osc2: mk(432, 'sine'), osc3: mk(648, 'triangle') };
+  btn432.classList.add('on');
+  btn432.textContent = '🎵 432Hz: Bật';
+}
+btn432.addEventListener('click', toggle432);
+
+function fmtTime(s) {
+  if (!isFinite(s)) return '00:00';
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+function loadAudioForLesson(audId, autoPlay = false) {
+  const a = AUDIOS.find(x => x.id === audId) || AUDIOS[0];
+  if (curAudId !== a.id) {
+    curAudId = a.id;
+    player.src = a.src;
+    player.playbackRate = speedList[speedIdx];
+    audTitle.textContent = '🎧 ' + a.title;
+  }
+  if (autoPlay) player.play().catch(() => {});
+}
+player.addEventListener('play', () => { stopTts(); btnPlay.textContent = '⏸ Tạm dừng'; });
+player.addEventListener('pause', () => { btnPlay.textContent = '▶ Nghe MP3'; });
+player.addEventListener('timeupdate', () => {
+  if (player.duration) {
+    audSeek.value = (player.currentTime / player.duration) * 100;
+    audTime.textContent = fmtTime(player.currentTime) + ' / ' + fmtTime(player.duration);
+  }
+});
+player.addEventListener('ended', () => {
+  if (autoRead && curIdx < LESSONS.length - 1) goLesson(curIdx + 1, true);
+});
+audSeek.addEventListener('input', () => {
+  if (player.duration) player.currentTime = (audSeek.value / 100) * player.duration;
+});
+btnPlay.addEventListener('click', () => {
+  if (player.paused) {
+    if (!player.src) loadAudioForLesson(LESSONS[curIdx].aud, true);
+    else player.play().catch(() => {});
+  } else player.pause();
+});
+btnSpeed.addEventListener('click', () => {
+  speedIdx = (speedIdx + 1) % speedList.length;
+  player.playbackRate = speedList[speedIdx];
+  btnSpeed.textContent = speedList[speedIdx] + 'x';
+  if (ttsSpeaking) { stopTts(); speakCurrentLesson(); }
+});
+btnAuto.addEventListener('click', () => {
+  autoRead = !autoRead;
+  btnAuto.className = 'ab-btn ' + (autoRead ? 'on' : 'alt');
+  btnAuto.textContent = autoRead ? '🔁 Tự chuyển bài: Bật' : '🔁 Tự chuyển bài: Tắt';
+});
+btnSfx.addEventListener('click', () => {
+  sfxOn = !sfxOn;
+  btnSfx.textContent = sfxOn ? '🔊 SFX: Bật' : '🔇 SFX: Tắt';
+});
+
+/* ========= BROWSER TTS (VIETNAMESE) ========= */
+function buildLessonScript(les) {
+  return `Bài ${les.num}. ${les.title}. ${les.summary} Công thức và quy tắc cần nhớ: ${les.formula}. Mẹo ghi nhớ: ${les.tip}`;
+}
+function stopTts() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  ttsSpeaking = false;
+  btnTts.textContent = '🗣️ Đọc bài AI';
+}
+function speakCurrentLesson() {
+  if (!('speechSynthesis' in window)) {
+    alert('Trình duyệt này chưa hỗ trợ đọc giọng nói trực tiếp. Em hãy bấm Nghe MP3 nhé!');
+    return;
+  }
+  if (ttsSpeaking) { stopTts(); return; }
+  player.pause();
+  const les = LESSONS[curIdx];
+  const u = new SpeechSynthesisUtterance(buildLessonScript(les));
+  u.lang = 'vi-VN';
+  u.rate = speedList[speedIdx];
+  const voices = window.speechSynthesis.getVoices();
+  const vi = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
+  if (vi) u.voice = vi;
+  u.onend = () => stopTts();
+  u.onerror = () => stopTts();
+  ttsSpeaking = true;
+  btnTts.textContent = '⏹ Dừng đọc';
+  window.speechSynthesis.speak(u);
+}
+btnTts.addEventListener('click', speakCurrentLesson);
+
+/* ========= TELEPROMPTER ========= */
+btnTp.addEventListener('click', () => {
+  const show = document.getElementById('tpBar').classList.toggle('show');
+  btnTp.className = 'ab-btn ' + (show ? 'on' : 'alt');
+});
+
+/* ========= VIEW MODES ========= */
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curMode = btn.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+    const bookView = document.getElementById('bookView');
+    const flipView = document.getElementById('flipView');
+    if (curMode === 'cards') {
+      bookView.style.display = 'none';
+      flipView.classList.add('active');
+      bookCard.classList.remove('slide-mode');
+    } else if (curMode === 'slide') {
+      bookView.style.display = 'grid';
+      flipView.classList.remove('active');
+      bookCard.classList.add('slide-mode');
+    } else {
+      bookView.style.display = 'grid';
+      flipView.classList.remove('active');
+      bookCard.classList.remove('slide-mode');
+    }
+    playFlipSfx(true);
+  });
+});
+
+document.getElementById('btnFull').addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    bookCard.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.();
+  }
+});
+
+/* ========= PROGRESS & NAV ========= */
+function updateProgress() {
+  const doneCnt = Object.values(doneMap).filter(Boolean).length;
+  document.getElementById('progText').textContent = `Đã học: ${doneCnt}/51`;
+  document.getElementById('progFill').style.width = ((doneCnt / 51) * 100) + '%';
+  const quizCnt = Object.values(quizWonMap).filter(Boolean).length;
+  document.getElementById('xpBadge').textContent = `⭐ Quiz đúng: ${quizCnt}/51`;
+}
+
+function renderSubjTabs() {
+  const box = document.getElementById('subjTabs');
+  const subjs = ['ALL', 'Vật lí', 'Hoá học', 'Sinh học', 'Thực hành'];
+  box.innerHTML = '';
+  subjs.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'subj-tab' + (curSubj === s ? ' active' : '');
+    b.textContent = s === 'ALL' ? 'Tất cả môn' : s;
+    b.onclick = () => { curSubj = s; renderSubjTabs(); renderBaiGrid(); };
+    box.appendChild(b);
+  });
+}
+
+function renderChTabs() {
+  const box = document.getElementById('chTabs');
+  box.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'ch-tab' + (curCh === 'ALL' ? ' active' : '');
+  allBtn.textContent = 'Tất cả (51 bài)';
+  allBtn.onclick = () => { curCh = 'ALL'; renderChTabs(); renderBaiGrid(); };
+  box.appendChild(allBtn);
+
+  CHAPTERS.forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'ch-tab' + (curCh === ch.id ? ' active' : '');
+    b.textContent = ch.label;
+    b.onclick = () => { curCh = ch.id; renderChTabs(); renderBaiGrid(); };
+    box.appendChild(b);
+  });
+}
+
+function renderBaiGrid() {
+  const grid = document.getElementById('baiGrid');
+  grid.innerHTML = '';
+  const q = searchTerm.trim().toLowerCase();
+  const list = LESSONS.filter(l => {
+    if (curCh !== 'ALL' && l.ch !== curCh) return false;
+    if (curSubj !== 'ALL' && l.subj !== curSubj) return false;
+    if (q) {
+      const hay = `${l.num} ${l.title} ${l.summary} ${l.formula} ${l.chName} ${l.subj}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!list.length) {
+    grid.innerHTML = '<div style="font-size:12.5px; color:var(--muted); padding:6px;">Không tìm thấy bài phù hợp. Thử xoá từ khoá hoặc chọn lại Tất cả môn.</div>';
+    return;
+  }
+  list.forEach(l => {
+    const chip = document.createElement('button');
+    const isAct = (l.num - 1) === curIdx;
+    const isDone = !!doneMap[l.num];
+    chip.className = 'bai-chip' + (isAct ? ' active' : '') + (isDone ? ' done' : '');
+    chip.textContent = `${isDone ? '✓ ' : ''}Bài ${l.num}: ${l.title}`;
+    chip.title = `${l.chName} · ${l.subj} · SGK tr. ${l.pg}`;
+    chip.onclick = () => goLesson(l.num - 1, false);
+    grid.appendChild(chip);
+  });
+}
+
+/* ========= 4 CONTRAST FLIP CARDS BUILDER ========= */
+function renderFlipCards(les) {
+  const grid = document.getElementById('flipGrid');
+  const cards = [
+    {
+      cls: 'c1',
+      badge: 'THẺ 1 · BẢN CHẤT',
+      ft: `❓ Trọng tâm Bài ${les.num} là gì?`,
+      fx: `Đọc lướt tên bài: "${les.title}". Em đã nhớ được ý cốt lõi chưa?\nBấm để lật xem kiến thức chuẩn SGK!`,
+      bt: `✅ Kiến thức cốt lõi (${les.subj})`,
+      bx: les.summary
+    },
+    {
+      cls: 'c2',
+      badge: 'THẺ 2 · CÔNG THỨC / QUY TẮC',
+      ft: `🧮 Công thức / Quy tắc vàng`,
+      fx: `Khi gặp bài tập thuộc ${les.chName}, quy tắc nào bắt buộc phải thuộc lòng?`,
+      bt: `⚡ Ghi nhớ chính xác`,
+      bx: les.formula
+    },
+    {
+      cls: 'c3',
+      badge: 'THẺ 3 · VẬN DỤNG THỰC TẾ',
+      ft: `🧭 Thử thách vận dụng`,
+      fx: les.exQ,
+      bt: `🎯 Lời giải từng bước`,
+      bx: les.exSol
+    },
+    {
+      cls: 'c4',
+      badge: 'THẺ 4 · BẪY ĐỀ THI & AN TOÀN',
+      ft: `⚠️ Lỗi sai dễ mất điểm?`,
+      fx: `Học sinh thường bị nhầm hoặc mất điểm ở đâu khi làm bài ${les.num}?`,
+      bt: `💡 Mẹo ghi nhớ & Tránh bẫy`,
+      bx: `${les.tip}\n\n✔ Kiểm tra nhanh: ${les.qExp}`
+    }
+  ];
+
+  grid.innerHTML = '';
+  cards.forEach(c => {
+    const scene = document.createElement('div');
+    scene.className = 'flip-scene';
+    scene.innerHTML = `
+      <div class="flip-card ${c.cls}">
+        <div class="flip-face flip-front">
+          <div>
+            <div class="fc-badge">${c.badge} · MẶT TRƯỚC</div>
+            <div class="fc-title">${c.ft}</div>
+            <div class="fc-text">${c.fx}</div>
+          </div>
+          <div class="fc-hint">👆 Bấm để lật thẻ 3D</div>
+        </div>
+        <div class="flip-face flip-back">
+          <div>
+            <div class="fc-badge">${c.badge} · MẶT SAU</div>
+            <div class="fc-title">${c.bt}</div>
+            <div class="fc-text">${c.bx}</div>
+          </div>
+          <div class="fc-hint">↩ Bấm để úp lại</div>
+        </div>
+      </div>`;
+    scene.onclick = () => {
+      scene.classList.toggle('flipped');
+      playFlipSfx(true);
+    };
+    grid.appendChild(scene);
+  });
+}
+
+document.getElementById('btnFlipAll').onclick = () => {
+  document.querySelectorAll('.flip-scene').forEach(s => s.classList.add('flipped'));
+  playFlipSfx(true);
+};
+document.getElementById('btnResetFlips').onclick = () => {
+  document.querySelectorAll('.flip-scene').forEach(s => s.classList.remove('flipped'));
+  playFlipSfx(true);
+};
+
+/* ========= GO LESSON ========= */
+function goLesson(idx, forcePlay = false) {
+  if (idx < 0 || idx >= LESSONS.length) return;
+  curIdx = idx;
+  const les = LESSONS[idx];
+  stopTts();
+  bookCard.classList.add('flipping');
+  playFlipSfx(false);
+
+  setTimeout(() => {
+    document.getElementById('bMeta').textContent = `${les.subj.toUpperCase()} · ${les.chName.toUpperCase()} · BÀI ${les.num}`;
+    document.getElementById('bTitle').textContent = `Bài ${les.num}. ${les.title}`;
+    document.getElementById('bPage').textContent = `SGK tr. ${les.pg}`;
+    document.getElementById('bImg').src = IMGS[les.img] || IMGS.cover;
+    document.getElementById('bCap').textContent = `Minh hoạ 3D · ${les.chName} · CT GDPT 2018`;
+    document.getElementById('bSum').textContent = les.summary;
+    document.getElementById('bForm').textContent = les.formula;
+    document.getElementById('bExQ').textContent = les.exQ;
+    const sol = document.getElementById('bExSol');
+    sol.textContent = les.exSol;
+    sol.classList.remove('show');
+    document.getElementById('btnSol').textContent = '👁 Hiện lời giải từng bước';
+    document.getElementById('bTip').textContent = les.tip;
+    document.getElementById('tpText').textContent = buildLessonScript(les);
+
+    // Done button
+    const bd = document.getElementById('btnDone');
+    const isD = !!doneMap[les.num];
+    bd.className = 'done-btn' + (isD ? ' is-done' : '');
+    bd.textContent = isD ? '✓ Đã hoàn thành bài' : '☐ Đánh dấu đã học';
+
+    // Quiz
+    document.getElementById('bQuizQ').textContent = les.q;
+    const qWrap = document.getElementById('bQuizOpts');
+    const fb = document.getElementById('bQuizFb');
+    fb.className = 'q-fb'; fb.textContent = '';
+    qWrap.innerHTML = '';
+    les.opts.forEach((op, oi) => {
+      const b = document.createElement('button');
+      b.className = 'q-opt';
+      b.textContent = String.fromCharCode(65 + oi) + '. ' + op;
+      b.onclick = () => {
+        qWrap.querySelectorAll('.q-opt').forEach(el => el.classList.remove('ok', 'no'));
+        if (oi === les.ans) {
+          b.classList.add('ok');
+          fb.className = 'q-fb show ok';
+          fb.textContent = '🎉 Chính xác! ' + les.qExp;
+          quizWonMap[les.num] = true;
+          localStorage.setItem('khtn9_quiz_v3', JSON.stringify(quizWonMap));
+          updateProgress();
+        } else {
+          b.classList.add('no');
+          fb.className = 'q-fb show no';
+          fb.textContent = '💡 Chưa đúng rồi. Gợi ý: ' + les.qExp;
+        }
+      };
+      qWrap.appendChild(b);
+    });
+
+    // Flip Cards
+    renderFlipCards(les);
+
+    document.getElementById('pgInd').textContent = `Bài ${les.num} / 51`;
+    document.getElementById('btnPrev').disabled = curIdx === 0;
+    document.getElementById('btnNext').disabled = curIdx === LESSONS.length - 1;
+
+    loadAudioForLesson(les.aud, forcePlay);
+    renderBaiGrid();
+    bookCard.classList.remove('flipping');
+  }, 150);
+}
+
+document.getElementById('btnSol').addEventListener('click', () => {
+  const shown = document.getElementById('bExSol').classList.toggle('show');
+  document.getElementById('btnSol').textContent = shown ? '🙈 Ẩn lời giải' : '👁 Hiện lời giải từng bước';
+});
+document.getElementById('btnDone').addEventListener('click', () => {
+  const n = LESSONS[curIdx].num;
+  doneMap[n] = !doneMap[n];
+  localStorage.setItem('khtn9_done_v2', JSON.stringify(doneMap));
+  updateProgress();
+  const bd = document.getElementById('btnDone');
+  bd.className = 'done-btn' + (doneMap[n] ? ' is-done' : '');
+  bd.textContent = doneMap[n] ? '✓ Đã hoàn thành bài' : '☐ Đánh dấu đã học';
+  renderBaiGrid();
+});
+document.getElementById('btnPrev').addEventListener('click', () => goLesson(curIdx - 1, false));
+document.getElementById('btnNext').addEventListener('click', () => goLesson(curIdx + 1, false));
+document.getElementById('searchBox').addEventListener('input', e => { searchTerm = e.target.value; renderBaiGrid(); });
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') goLesson(curIdx + 1, false);
+  else if (e.key === 'ArrowLeft') goLesson(curIdx - 1, false);
+  else if (e.key === ' ' && curMode === 'cards') {
+    e.preventDefault();
+    const scenes = [...document.querySelectorAll('.flip-scene')];
+    const allFlipped = scenes.every(s => s.classList.contains('flipped'));
+    scenes.forEach(s => s.classList.toggle('flipped', !allFlipped));
+    playFlipSfx(true);
+  }
+});
+
+// Lightbox
+const lb = document.getElementById('lightbox');
+document.getElementById('imgBox').onclick = () => {
+  document.getElementById('lbImg').src = document.getElementById('bImg').src;
+  lb.classList.add('open');
+};
+lb.onclick = () => lb.classList.remove('open');
+
+/* ========= 4-IN-1 CALCULATORS ========= */
+function calcAll() {
+  const m = parseFloat(document.getElementById('cM').value) || 0;
+  const v = parseFloat(document.getElementById('cV').value) || 0;
+  const h = parseFloat(document.getElementById('cH').value) || 0;
+  const Wd = 0.5 * m * v * v, Wt = 10 * m * h, W = Wd + Wt;
+  document.getElementById('outMech').textContent = `Wđ = ${Wd.toFixed(2)} J · Wt = ${Wt.toFixed(2)} J · Cơ năng W = ${W.toFixed(2)} J`;
+  const pWd = W > 0 ? (Wd / W) * 100 : 50;
+  document.getElementById('mWd').style.width = pWd + '%';
+  document.getElementById('mWt').style.width = (100 - pWd) + '%';
+
+  const U = parseFloat(document.getElementById('cU').value) || 0;
+  const R = Math.max(0.01, parseFloat(document.getElementById('cR').value) || 1);
+  const I = U / R, P = U * I;
+  document.getElementById('outOhm').textContent = `I = U/R = ${I.toFixed(2)} A · Công suất P = ${P.toFixed(2)} W`;
+  document.getElementById('mOhm').style.width = Math.min(100, I * 12) + '%';
+
+  const gm = parseFloat(document.getElementById('cGm').value) || 0;
+  const gM = Math.max(0.01, parseFloat(document.getElementById('cGM').value) || 1);
+  const n = gm / gM, V = n * 24.79;
+  document.getElementById('outMol').textContent = `n = ${n.toFixed(3)} mol · Nếu là chất khí (đkc): V = ${V.toFixed(3)} L`;
+
+  const f = parseFloat(document.getElementById('cF').value) || 10;
+  const d = parseFloat(document.getElementById('cD').value) || 20;
+  const lensOut = document.getElementById('outLens');
+  if (d === f) {
+    lensOut.textContent = 'Vật đặt tại tiêu điểm (d = f): ảnh ở vô cực.';
+  } else {
+    const dp = (d * f) / (d - f);
+    const k = -dp / d;
+    const loai = dp > 0 ? 'Ảnh thật, ngược chiều' : 'Ảnh ảo, cùng chiều';
+    lensOut.textContent = `d' = ${dp.toFixed(2)} cm · k = ${k.toFixed(2)} · ${loai} (|k| = ${Math.abs(k).toFixed(2)} lần vật)`;
+  }
+}
+['cM','cV','cH','cU','cR','cGm','cGM','cF','cD'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calcAll);
+});
+calcAll();
+
+/* ========= MULTI-DECK MATCHING GAME ========= */
+const DECKS = {
+  mix: {
+    label: 'Tổng hợp',
+    pairs: [
+      ['Thể tích mol khí (đkc)', '24,79 L/mol'],
+      ['Định luật Ohm', 'I = U / R'],
+      ['Cơ năng', 'W = Wđ + Wt'],
+      ['Điện kế (Bài 1)', 'Vạch 0 nằm giữa'],
+      ['Phản xạ toàn phần', 'Cáp quang Internet'],
+      ['DNA mạch kép', 'A–T và G–C']
+    ]
+  },
+  vatli: {
+    label: 'Vật lí',
+    pairs: [
+      ['Động năng', 'Wđ = ½·m·v²'],
+      ['Thế năng trọng trường', 'Wt = 10·m·h'],
+      ['Công suất điện', 'P = U·I'],
+      ['Thấu kính hội tụ', 'Rìa mỏng, giữa dày'],
+      ['Thấu kính phân kì', 'Ảnh ảo nhỏ hơn vật'],
+      ['Cảm ứng điện từ', 'Từ thông biến thiên']
+    ]
+  },
+  hoahoc: {
+    label: 'Hoá học',
+    pairs: [
+      ['Số mol theo khối lượng', 'n = m / M'],
+      ['Thể tích khí đkc', 'V = n × 24,79'],
+      ['Alkane no mạch hở', 'CnH2n+2'],
+      ['Alkene có 1 nối đôi', 'CnH2n (n ≥ 2)'],
+      ['Ethanol (rượu etylic)', 'C2H5OH'],
+      ['Acetic acid (giấm ăn)', 'CH3COOH']
+    ]
+  },
+  sinhhoc: {
+    label: 'Sinh học',
+    pairs: [
+      ['Nguyên tắc bổ sung DNA', 'A–T ; G–C'],
+      ['Nguyên tắc bổ sung RNA', 'A–U ; G–C'],
+      ['Quy luật phân li', 'Tỉ lệ 3 : 1 ở F2'],
+      ['Đột biến số lượng NST', 'Hội chứng Down (3 NST 21)'],
+      ['Chọn lọc tự nhiên', 'Charles Darwin'],
+      ['Hệ sinh thái', 'Quần xã + Sinh cảnh']
+    ]
+  }
+};
+let curDeck = 'mix', selTile = null, matchedCount = 0, gSec = 0, gTimer = null;
+
+function renderDeckTabs() {
+  const wrap = document.getElementById('deckTabs');
+  wrap.innerHTML = '';
+  Object.entries(DECKS).forEach(([id, dk]) => {
+    const b = document.createElement('button');
+    b.className = 'subj-tab' + (curDeck === id ? ' active' : '');
+    b.textContent = dk.label;
+    b.onclick = () => { curDeck = id; renderDeckTabs(); initGame(); };
+    wrap.appendChild(b);
+  });
+}
+
+function initGame() {
+  matchedCount = 0; selTile = null; gSec = 0;
+  clearInterval(gTimer);
+  document.getElementById('gameTimer').textContent = '⏱ 0s';
+  const pairs = DECKS[curDeck].pairs;
+  document.getElementById('gameScore').textContent = `Đã ghép: 0/${pairs.length} cặp`;
+  gTimer = setInterval(() => {
+    gSec++;
+    document.getElementById('gameTimer').textContent = `⏱ ${gSec}s`;
+  }, 1000);
+
+  const items = [];
+  pairs.forEach((p, idx) => { items.push({ pid: idx, txt: p[0] }); items.push({ pid: idx, txt: p[1] }); });
+  items.sort(() => Math.random() - 0.5);
+  const g = document.getElementById('matchGrid');
+  g.innerHTML = '';
+  items.forEach(it => {
+    const t = document.createElement('button');
+    t.className = 'm-tile';
+    t.textContent = it.txt;
+    t.dataset.pid = it.pid;
+    t.onclick = () => {
+      if (t.classList.contains('matched') || t === selTile) return;
+      if (!selTile) { selTile = t; t.classList.add('sel'); return; }
+      if (selTile.dataset.pid === t.dataset.pid) {
+        selTile.classList.remove('sel');
+        selTile.classList.add('matched'); t.classList.add('matched');
+        matchedCount++;
+        playFlipSfx(true);
+        document.getElementById('gameScore').textContent = `Đã ghép: ${matchedCount}/${pairs.length} cặp`;
+        if (matchedCount === pairs.length) {
+          clearInterval(gTimer);
+          document.getElementById('gameScore').textContent = `🎉 Hoàn thành ${pairs.length}/${pairs.length} (${gSec}s)`;
+        }
+        selTile = null;
+      } else {
+        t.classList.add('wrong'); selTile.classList.add('wrong');
+        const prev = selTile; selTile = null;
+        setTimeout(() => { t.classList.remove('wrong'); prev.classList.remove('wrong', 'sel'); }, 480);
+      }
+    };
+    g.appendChild(t);
+  });
+}
+document.getElementById('btnResetGame').addEventListener('click', initGame);
+
+/* ========= OFFLINE AI ASSISTANT ========= */
+const aiBox = document.getElementById('aiBox');
+document.getElementById('aiFab').onclick = () => aiBox.classList.toggle('open');
+document.getElementById('aiClose').onclick = () => aiBox.classList.remove('open');
+document.querySelectorAll('.ai-chip').forEach(ch => {
+  ch.onclick = () => {
+    document.getElementById('aiInput').value = ch.dataset.q;
+    sendAi();
+  };
+});
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function aiReply(q) {
+  const s = q.toLowerCase();
+  if (s.includes('24,79') || s.includes('22,4') || s.includes('đkc') || s.includes('mol'))
+    return 'Theo chuẩn CT GDPT 2018, ở điều kiện chuẩn (25 °C, 1 bar), 1 mol chất khí có thể tích <strong>24,79 L</strong> (V = n × 24,79). Tuyệt đối không dùng 22,4 L nữa nhé!';
+  if (s.includes('điện kế') || s.includes('vạch 0'))
+    return 'Ở Bài 1 (Hình 1.4 SGK), vạch 0 nằm giữa thang đo để phát hiện cả <strong>CHIỀU dòng điện cảm ứng</strong> (lệch phải hay lệch trái).';
+  if (s.includes('ohm') || s.includes('điện trở'))
+    return 'Định luật Ohm (Bài 11): <strong>I = U / R</strong>, U = I · R, R = U / I. Công suất điện: P = U · I. Em dùng ngay máy tính Quang/Điện ở dưới trang nhé!';
+  if (s.includes('thấu kính') || s.includes('tiêu cự')) {
+    const lk = LESSONS.find(l => l.title.toLowerCase().includes('thấu kính'));
+    if (lk) goLesson(lk.num - 1, false);
+    return 'Công thức thấu kính: <strong>1/f = 1/d + 1/d\'</strong>, độ phóng đại k = -d\'/d. Mình đã mở sẵn bài thấu kính và em có thể thử máy tính Quang học phía dưới!';
+  }
+  const numMatch = s.match(/bài\s*(\d{1,2})/);
+  if (numMatch) {
+    const n = parseInt(numMatch[1], 10);
+    const byNum = LESSONS.find(l => l.num === n);
+    if (byNum) {
+      goLesson(byNum.num - 1, false);
+      return `Đã mở <strong>Bài ${byNum.num}: ${escHtml(byNum.title)}</strong> (${escHtml(byNum.chName)}). Công thức/quy tắc chính: ${escHtml(byNum.formula)}`;
+    }
+  }
+  const found = LESSONS.find(l => l.title.toLowerCase().includes(s) || (s.length > 2 && l.summary.toLowerCase().includes(s)) || (s.length > 2 && l.formula.toLowerCase().includes(s)));
+  if (found) {
+    goLesson(found.num - 1, false);
+    return `Đã mở <strong>Bài ${found.num}: ${escHtml(found.title)}</strong> (${escHtml(found.chName)}). Quy tắc chính: ${escHtml(found.formula)}`;
+  }
+  const cur = LESSONS[curIdx];
+  return `Gợi ý nhanh cho Bài ${cur.num} (${escHtml(cur.title)}): ${escHtml(cur.tip)}`;
+}
+function sendAi() {
+  const inp = document.getElementById('aiInput');
+  const txt = inp.value.trim(); if (!txt) return;
+  const msgs = document.getElementById('aiMsgs');
+  msgs.innerHTML += `<div class="ai-m me">${escHtml(txt)}</div>`;
+  msgs.innerHTML += `<div class="ai-m bot">${aiReply(txt)}</div>`;
+  inp.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+}
+document.getElementById('aiSend').onclick = sendAi;
+document.getElementById('aiInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendAi(); });
+
+/* ========= INIT ========= */
+updateProgress();
+renderSubjTabs();
+renderChTabs();
+renderDeckTabs();
+initGame();
+goLesson(0, false);
+</script>
+</body>
+</html>
